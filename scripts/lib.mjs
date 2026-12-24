@@ -51,7 +51,7 @@ export class Svg {
     let u = Math.min(1, Math.max(0, (p - ta) / (tb - ta || 1)));
     const m = /steps\((\d+)/.exec(a.ease); if (m) u = Math.floor(u * m[1]) / m[1]; else if (a.ease !== 'linear') u = u * u * (3 - 2 * u);
     const v = (k, d) => A[k] == null && B[k] == null ? null : (A[k] ?? d) + ((B[k] ?? d) - (A[k] ?? d)) * u;
-    const [ox, oy] = origin || [0, 0], o = v('o', 1);
+    const [ox, oy] = origin || [0, 0], o = v('o', 1) ?? rest;
     return `<g${o != null ? ` opacity="${n(o)}"` : ''} transform="translate(${n(v('x', 0) || 0)} ${n(v('y', 0) || 0)}) translate(${n(ox)} ${n(oy)}) scale(${n(v('sx', 1) ?? 1)} ${n(v('sy', 1) ?? 1)}) translate(${n(-ox)} ${n(-oy)})">${inner}</g>`;
   }
   toString() {

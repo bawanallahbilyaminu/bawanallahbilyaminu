@@ -23,7 +23,7 @@ export function draw({ total, weeks }, mode, narrow, frame) {
   const end = weeks.length % 2 ? 7 : -1;
   for (let x = weeks.length - 1; x >= 0; x--) route.push([x, end]);
   if (end === 7) route.push(...[7, 6, 5, 4, 3, 2, 1, 0, -1].map(y => [-1, y]), [0, -1]);
-  const step = 0.11, T = route.length * step, at = ([x, y]) => ({ x: x * P, y: y * P });
+  const step = 0.11, T = route.length * step, at = ([x, y]) => ({ x: x * P, y: y * P, o: 1 });
   const turns = route.map((p, i) => [i, p]).filter(([i, p]) => { const a = route[i - 1], b = route[i + 1]; return !a || !b || a[0] + b[0] !== 2 * p[0] || a[1] + b[1] !== 2 * p[1]; });
   s.anim('go', T, [...turns.map(([i, p]) => [i / route.length * 100, at(p)]), [100, at(route[0])]]);
   s.anim('eat', T, [[0, { o: 0 }], [22, { o: 0 }], [34, { o: 1 }], [100, { o: 1 }]]);
