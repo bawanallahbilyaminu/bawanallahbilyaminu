@@ -1,4 +1,4 @@
-// The banner and the four product cards. Run: node scripts/art.mjs
+// The banner and the product cards. Run: node scripts/art.mjs
 import { writeFileSync } from 'node:fs';
 import { Svg, rect, circle, line, theme, nigeria, width, n } from './lib.mjs';
 
@@ -46,6 +46,30 @@ export function hero(narrow, frame) {
   // with motion off, the covers are removed and the first part stays
   if (frame == null) s.add('<style>@media (prefers-reduced-motion:reduce){.cover{display:none}}</style>');
   return s;
+}
+
+// Qareer: pick a job, watch the form fill, then the person presses Submit
+function apply(s, c, { jx, jy, jw, jh, jg, fx, fy, fw, fh, rows, rh, rg }) {
+  const T = 8, my = jy + jh / 2;
+  s.anim('pick', T, [[0, { o: 0 }], [4, { o: 1 }], [94, { o: 1 }], [100, { o: 0 }]]);
+  s.anim('hop', T, [[0, { x: 0, o: 0 }], [6, { x: 0, o: 0 }], [8, { x: 0, o: 1 }], [17, { x: fx - jx - jw - 10, o: 1 }], [19, { x: fx - jx - jw - 10, o: 0 }], [100, { x: 0, o: 0 }]]);
+  s.anim('ready', T, [[0, { o: 0.3 }], [56, { o: 0.3 }], [61, { o: 1 }], [94, { o: 1 }], [100, { o: 0.3 }]]);
+  s.anim('press', T, [[0, { o: 0, sx: 0.2, sy: 0.2 }], [68, { o: 0, sx: 0.2, sy: 0.2 }], [70, { o: 0.9, sx: 0.3, sy: 0.3 }], [80, { o: 0, sx: 1, sy: 1 }], [100, { o: 0, sx: 1, sy: 1 }]]);
+  [0.62, 0.5, 0.7].forEach((w, i) => {
+    const y = jy + i * (jh + jg), job = (box, a, b, more = '') => rect(jx, y, jw, jh, 7, box, more) + rect(jx + 12, y + jh / 2 - 8, jw * w, 6, 3, a) + rect(jx + 12, y + jh / 2 + 3, jw * w * 0.6, 5, 2.5, b);
+    s.add(job(c.card, c.mute, c.faint, `stroke="${c.edge}"`));
+    if (!i) s.add(s.play('pick', job(c.teal, c.scene, c.scene) + line(`M${n(jx + jw - 23)} ${n(my)}l4 4l7-8`, c.scene, 2.4)));
+  });
+  s.add(line(`M${jx + jw + 8} ${n(my)}H${fx - 6}`, c.mute, 2, 'stroke-dasharray="1 6"'), s.play('hop', circle(jx + jw + 5, my, 4.5, c.amber), { rest: 0 }));
+  s.add(rect(fx, fy, fw, fh, 9, c.card, `stroke="${c.edge}"`));
+  [0.78, 0.9, 0.55, 0.7].slice(0, rows).forEach((w, i) => {
+    const x = fx + 12, y = fy + 12 + i * (rh + rg), h = rh * 0.42;
+    s.anim(`f${i}`, T, [[0, { sx: 0 }], [20 + i * 9, { sx: 0 }], [28 + i * 9, { sx: 1 }], [94, { sx: 1 }], [100, { sx: 0 }]], 'ease-in-out');
+    s.add(rect(x, y, fw - 24, rh, 4, c.faint), s.play(`f${i}`, rect(x + 7, y + (rh - h) / 2, (fw - 38) * w, h, h / 2, c.teal), { origin: [x + 7, y] }));
+  });
+  const bw = 72, bh = 24, bx = fx + fw - 12 - bw, by = fy + fh - 10 - bh;
+  s.add(s.play('ready', rect(bx, by, bw, bh, 6, c.amber) + s.text(bx + bw / 2, by + 17, 'Submit', 's', 15, c.scene, { anchor: 'middle' })));
+  s.add(s.play('press', circle(bx + bw / 2, by + bh / 2, 22, 'none', `stroke="${c.ink}" stroke-width="2.5"`), { origin: [bx + bw / 2, by + bh / 2], rest: 0 }));
 }
 
 const cards = {
@@ -96,6 +120,9 @@ const cards = {
     s.anim('dot', D, [...pts.map(([x, y], i) => [i / 46 * 92, { x: x - pts[0][0], y: y - pts[0][1], o: 1 }]), [93, { x: pts[46][0] - pts[0][0], y: pts[46][1] - pts[0][1], o: 0 }], [100, { x: 0, y: 0, o: 0 }]]);
     s.add(s.play('dot', circle(...pts[0], 7, c.amber, `stroke="${c.scene}" stroke-width="3"`)));
   } },
+  qareer: { name: 'Qareer', tag: 'Android app', text: ['Finds jobs in Nigeria, makes your CV and', 'fills the form. Free, in English and Hausa.'], scene(s, c) {
+    apply(s, c, { jx: 20, jy: 12, jw: 128, jh: 29, jg: 7, fx: 200, fy: 10, fw: 180, fh: 106, rows: 3, rh: 15, rg: 5 });
+  } },
 };
 export function card(id, mode, frame) {
   const c = theme[mode], d = cards[id], s = new Svg(400, 238, `${d.name}: ${d.text.join(' ')}`, frame);
@@ -107,10 +134,22 @@ export function card(id, mode, frame) {
   s.add(rect(0.5, 0.5, 399, 237, 12, 'none', `stroke="${c.edge}"`));
   return s;
 }
+// Qareer spans both columns, because it is the fifth card
+export function wide(mode, frame) {
+  const c = theme[mode], text = ['Finds jobs in Nigeria, makes your CV', 'and fills the application form on your', 'phone. Free, in English and Hausa.'], tag = 'Android app';
+  const s = new Svg(804, 238, `Qareer: ${text.join(' ')}`, frame), tw = width(tag, 's', 14);
+  s.add('<clipPath id="k"><rect width="804" height="238" rx="12"/></clipPath>', `<g clip-path="url(#k)">${rect(0, 0, 804, 238, 0, c.card)}${rect(368, 0, 436, 238, 0, c.scene)}</g>`);
+  apply(s, c, { jx: 392, jy: 24, jw: 146, jh: 54, jg: 14, fx: 594, fy: 24, fw: 186, fh: 190, rows: 4, rh: 24, rg: 10 });
+  s.add(s.text(28, 78, 'Qareer', 'd', 34, c.ink), rect(340 - tw - 20, 54, tw + 20, 25, 12.5, 'none', `stroke="${c.edge}" stroke-width="1.5"`), s.text(330, 71.5, tag, 's', 14, c.soft, { anchor: 'end' }));
+  text.forEach((t, i) => s.add(s.text(28, 120 + i * 26, t, 'r', 19, c.soft)));
+  s.add(rect(0.5, 0.5, 803, 237, 12, 'none', `stroke="${c.edge}"`));
+  return s;
+}
 export const ids = Object.keys(cards);
 
 if (process.argv[1]?.endsWith('art.mjs')) {
   const out = (f, s) => writeFileSync(new URL(`../assets/${f}.svg`, import.meta.url), String(s));
   out('banner', hero(false)); out('banner-phone', hero(true));
-  for (const id of ids) for (const m of ['dark', 'light']) out(`${id}-${m}`, card(id, m));
+  for (const id of ids) for (const m of ['dark', 'light']) out(`${id}-${m}${id === 'qareer' ? '-phone' : ''}`, card(id, m));
+  for (const m of ['dark', 'light']) out(`qareer-${m}`, wide(m));
 }
